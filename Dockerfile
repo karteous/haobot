@@ -14,7 +14,7 @@ RUN pnpm build
 FROM --platform=$BUILDPLATFORM golang:1.25-alpine AS go-builder
 WORKDIR /src
 
-ARG VERSION=0.0.0-dev
+ARG VERSION=0.0.0
 ARG TARGETOS
 ARG TARGETARCH
 
