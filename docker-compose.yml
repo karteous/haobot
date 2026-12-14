@@ -1,0 +1,46 @@
+# 号小助 (haobot) Docker Compose 部署配置。
+#
+# 首次启动（首次会自动生成随机 Web 登录密码并打印在容器日志中）：
+#   docker compose up -d
+#   docker compose logs haobot
+#
+# 修改 Web 登录密码：
+#   docker compose exec haobot haobot-agent passwd
+#
+# 从源码本地构建而非拉取 GHCR 镜像：
+#   docker compose up -d --build
+#
+# 更新镜像：
+#   docker compose pull && docker compose up -d
+
+services:
+  haobot:
+    image: ghcr.io/karteous/bingohao:latest
+    pull_policy: missing
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: haobot
+    restart: unless-stopped
+
+    # 也可改用 network_mode: host 并移除 ports 映射。
+    ports:
+      - "9081:9081"
+
+    # 容器内需要访问宿主机 /dev/ttyUSB* 串口以及在必要时执行 USB 复位。
+    privileged: true
+    user: "0:0"
+
+    environment:
+      TZ: Asia/Shanghai
+      HAOBOT_LISTEN: "0.0.0.0"
+      HAOBOT_PORT: "9081"
+      HAOBOT_DATA: /data
+
+    volumes:
+      - haobot-data:/data
+      - /dev:/dev
+      - /sys:/sys:ro
+
+volumes:
+  haobot-data:
